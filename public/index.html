@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TODO アプリ</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      color: #2d3748;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+      text-align: center;
+      color: #1a202c;
+    }
+
+    /* 入力フォーム */
+    .add-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .add-form input {
+      flex: 1;
+      padding: 10px 14px;
+      font-size: 1rem;
+      border: 2px solid #cbd5e0;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .add-form input:focus { border-color: #4299e1; }
+
+    .add-form button {
+      padding: 10px 18px;
+      font-size: 1rem;
+      background: #4299e1;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .add-form button:hover { background: #3182ce; }
+
+    /* エラーメッセージ */
+    .error {
+      color: #e53e3e;
+      font-size: 0.875rem;
+      margin-bottom: 12px;
+      min-height: 1.2em;
+    }
+
+    /* TODO リスト */
+    .todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      transition: opacity 0.2s;
+    }
+
+    /* 完了済みは薄く表示 */
+    .todo-item.completed { opacity: 0.5; }
+    .todo-item.completed .todo-title { text-decoration: line-through; }
+
+    /* チェックボックス */
+    .todo-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      accent-color: #48bb78;
+      flex-shrink: 0;
+    }
+
+    .todo-title {
+      flex: 1;
+      font-size: 1rem;
+      word-break: break-word;
+    }
+
+    /* 削除ボタン */
+    .btn-delete {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #a0aec0;
+      font-size: 1.2rem;
+      line-height: 1;
+      padding: 4px;
+      border-radius: 4px;
+      transition: color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .btn-delete:hover { color: #e53e3e; }
+
+    /* 件数表示 */
+    .todo-count {
+      text-align: center;
+      font-size: 0.875rem;
+      color: #718096;
+      margin-top: 16px;
+    }
+
+    /* 空状態 */
+    .empty {
+      text-align: center;
+      color: #a0aec0;
+      padding: 32px 0;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>TODO リスト</h1>
+
+    <!-- 追加フォーム -->
+    <form class="add-form" id="addForm">
+      <input
+        type="text"
+        id="titleInput"
+        placeholder="新しい TODO を入力..."
+        autocomplete="off"
+        maxlength="200"
+      />
+      <button type="submit">追加</button>
+    </form>
+
+    <!-- バリデーション / 通信エラー表示 -->
+    <p class="error" id="errorMsg" role="alert"></p>
+
+    <!-- TODO 一覧 -->
+    <ul class="todo-list" id="todoList"></ul>
+
+    <!-- 件数表示 -->
+    <p class="todo-count" id="todoCount"></p>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
