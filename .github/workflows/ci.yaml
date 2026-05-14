@@ -27,7 +27,7 @@ jobs:
         run: npm run lint --if-present
 
       - name: テストを実行（カバレッジ計測付き）
-        run: npm run test:ci
+        run: npm run test:coverage
 
       - name: カバレッジレポートを保存
         uses: actions/upload-artifact@v4
