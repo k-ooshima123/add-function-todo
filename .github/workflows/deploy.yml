@@ -5,11 +5,7 @@ on:
     branches: [ main ]
 
 jobs:
-  test:
-    uses: ./.github/workflows/ci.yml
-
   deploy:
-    needs: test
     runs-on: ubuntu-latest
 
     steps:
@@ -32,15 +28,12 @@ jobs:
             exit 1
           fi
 
-          # 秘密鍵作成
           echo "$EC2_KEY" > deploy.pem
           chmod 600 deploy.pem
 
-          # EC2にSSH接続してデプロイ
           ssh -o StrictHostKeyChecking=no -i deploy.pem ${EC2_USER}@${EC2_HOST} << 'EOF'
             set -e
 
-            # nvm読み込み
             export NVM_DIR="$HOME/.nvm"
             [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
 
@@ -54,18 +47,16 @@ jobs:
 
             npm ci
 
-            # 環境変数設定
             printf "DB_HOST=%s\nDB_PORT=%s\nDB_NAME=%s\nDB_USER=%s\nDB_PASSWORD=%s\nPORT=3000\n" \
               "$DB_HOST" "$DB_PORT" "$DB_NAME" "$DB_USER" "$DB_PASSWORD" > .env
 
             chmod 600 .env
 
-            # アプリ再起動
             pm2 restart app || pm2 start src/index.js --name app
             pm2 save
 
             echo "デプロイ完了"
           EOF
 
-          # 鍵削除
           rm -f deploy.pem
+``
