@@ -47,13 +47,8 @@ jobs:
 
             npm ci
 
-            printf "DB_HOST=%s
-DB_PORT=%s
-DB_NAME=%s
-DB_USER=%s
-DB_PASSWORD=%s
-PORT=3000
-"               "$DB_HOST" "$DB_PORT" "$DB_NAME" "$DB_USER" "$DB_PASSWORD" > .env
+            printf "DB_HOST=%s\nDB_PORT=%s\nDB_NAME=%s\nDB_USER=%s\nDB_PASSWORD=%s\nPORT=3000\n" \
+              "$DB_HOST" "$DB_PORT" "$DB_NAME" "$DB_USER" "$DB_PASSWORD" > .env
 
             chmod 600 .env
 
