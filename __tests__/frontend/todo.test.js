@@ -1,4 +1,4 @@
-// テスト用の最小限 DOM 構造（index.html の body 内と同等）
+// テスト用の最小限 DOM 構造（index.html の body 内と同等） tuka
 const MINIMAL_HTML = `
   <form id="addForm">
     <input type="text" id="titleInput" />
