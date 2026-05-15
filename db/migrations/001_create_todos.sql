@@ -20,3 +20,4 @@ CREATE TRIGGER todos_updated_at
 BEFORE UPDATE ON todos
 FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 
+
