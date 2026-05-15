@@ -2,6 +2,12 @@
 const MINIMAL_HTML = `
   <form id="addForm">
     <input type="text" id="titleInput" />
+    <select id="prioritySelect">
+      <option value="0">優先度なし</option>
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+    </select>
     <button type="submit">追加</button>
   </form>
   <p id="errorMsg"></p>
@@ -136,7 +142,7 @@ describe('追加フォームの送信', () => {
     const postCall = global.fetch.mock.calls.find(([, opts]) => opts?.method === 'POST');
     expect(postCall).toBeDefined();
     expect(postCall[0]).toBe('/todos');
-    expect(JSON.parse(postCall[1].body)).toEqual({ title: '新しいタスク' });
+    expect(JSON.parse(postCall[1].body)).toEqual({ title: '新しいタスク', priority: 0 });
   });
 
   test('送信成功後に入力欄がクリアされる', async () => {

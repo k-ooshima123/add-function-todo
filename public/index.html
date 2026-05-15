@@ -138,6 +138,29 @@
       padding: 32px 0;
       font-size: 0.95rem;
     }
+
+    /* 優先度バッジ */
+    .todo-priority {
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .todo-priority[data-priority="1"] { background: #c6f6d5; color: #276749; }
+    .todo-priority[data-priority="2"] { background: #fefcbf; color: #744210; }
+    .todo-priority[data-priority="3"] { background: #fed7d7; color: #822727; }
+
+    /* 優先度セレクト */
+    .add-form select {
+      padding: 10px 8px;
+      font-size: 1rem;
+      border: 2px solid #cbd5e0;
+      border-radius: 8px;
+      outline: none;
+      background: #fff;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -153,6 +176,12 @@
         autocomplete="off"
         maxlength="200"
       />
+      <select id="prioritySelect">
+        <option value="0">優先度なし</option>
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+      </select>
       <button type="submit">追加</button>
     </form>
 

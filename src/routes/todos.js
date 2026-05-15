@@ -4,7 +4,7 @@ const pool = require('../db/pool');
 const router = Router();
 
 // SELECT 句（DB カラム → レスポンスキー名）
-const COLS = 'id, title, completed, created_at AS "createdAt", updated_at AS "updatedAt"';
+const COLS = 'id, title, completed, priority, created_at AS "createdAt", updated_at AS "updatedAt"';
 
 // 全件取得（?completed=true/false による絞り込み対応）
 router.get('/', async (req, res, next) => {
@@ -50,14 +50,18 @@ router.get('/:id', async (req, res, next) => {
 // 新規作成
 router.post('/', async (req, res, next) => {
   try {
-    const { title } = req.body;
+    const { title, priority } = req.body;
     // 前後の空白を除去し、空文字・null は 400 を返す
     if (!title || typeof title !== 'string' || title.trim() === '') {
       return res.status(400).json({ error: 'title は必須です' });
     }
+    const p = priority !== undefined ? Number(priority) : 0;
+    if (![0, 1, 2, 3].includes(p)) {
+      return res.status(400).json({ error: 'priority は 0〜3 の整数です' });
+    }
     const { rows } = await pool.query(
-      `INSERT INTO todos (title) VALUES ($1) RETURNING ${COLS}`,
-      [title.trim()]
+      `INSERT INTO todos (title, priority) VALUES ($1, $2) RETURNING ${COLS}`,
+      [title.trim(), p]
     );
     res.status(201).json(rows[0]);
   } catch (err) {
@@ -73,7 +77,7 @@ router.patch('/:id', async (req, res, next) => {
       return res.status(400).json({ error: 'ID が不正です' });
     }
 
-    const { title, completed } = req.body;
+    const { title, priority, completed } = req.body;
 
     // バリデーション
     if (title !== undefined) {
@@ -86,7 +90,7 @@ router.patch('/:id', async (req, res, next) => {
         return res.status(400).json({ error: 'completed は boolean である必要があります' });
       }
     }
-    if (title === undefined && completed === undefined) {
+    if (title === undefined && completed === undefined && priority === undefined) {
       return res.status(400).json({ error: '更新するフィールドがありません' });
     }
 
@@ -97,6 +101,14 @@ router.patch('/:id', async (req, res, next) => {
     if (title !== undefined) {
       values.push(title.trim());
       setClauses.push(`title = $${values.length}`);
+    }
+    
+    if (priority !== undefined) {
+      if (![0, 1, 2, 3].includes(Number(priority))) {
+        return res.status(400).json({ error: 'priority は 0〜3 の整数です' });
+      }
+      values.push(Number(priority));
+      setClauses.push(`priority = $${values.length}`);
     }
     if (completed !== undefined) {
       values.push(completed);

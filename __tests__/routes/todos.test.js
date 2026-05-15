@@ -7,6 +7,8 @@ const request = require('supertest');
 const express = require('express');
 
 // DB をモック化（実際の PostgreSQL には接続しない）
+// DBをモック化することで呼び出し時に必ず想定した値を返す挙動になるため
+// テスト順による想定外エラーを防ぐことができる（例：DELETEテストの次にSELECTテストが動いた際に1件取れるはずが消えてるので0件など）
 jest.mock('../../src/db/pool', () => ({ query: jest.fn() }));
 const pool = require('../../src/db/pool');
 const todosRouter = require('../../src/routes/todos');
@@ -29,6 +31,7 @@ const TODO_1 = {
   id: 1,
   title: 'タスク1',
   completed: false,
+  priority: 0,
   createdAt: '2024-01-01T00:00:00.000Z',
   updatedAt: '2024-01-01T00:00:00.000Z',
 };
@@ -36,6 +39,7 @@ const TODO_2 = {
   id: 2,
   title: '完了タスク',
   completed: true,
+  priority: 2,
   createdAt: '2024-01-02T00:00:00.000Z',
   updatedAt: '2024-01-02T00:00:00.000Z',
 };
@@ -135,6 +139,62 @@ describe('POST /todos', () => {
     const res = await request(app)
       .post('/todos')
       .send({});
+
+    // Assert
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
+    expect(pool.query).not.toHaveBeenCalled();
+  });
+
+  test('priority 0（未設定）で 201 と作成した TODO を返す', async () => {
+    // Arrange（priority 未指定 → デフォルト 0）
+    pool.query.mockResolvedValueOnce({ rows: [TODO_1] });
+
+    // Act
+    const res = await request(app)
+      .post('/todos')
+      .send({ title: 'タスク1' });
+
+    // Assert
+    expect(res.status).toBe(201);
+    expect(res.body.priority).toBe(0);
+  });
+
+  test('priority 2 を含めて 201 と作成した TODO を返す', async () => {
+    // Arrange
+    const todo = { ...TODO_1, priority: 2 };
+    pool.query.mockResolvedValueOnce({ rows: [todo] });
+
+    // Act
+    const res = await request(app)
+      .post('/todos')
+      .send({ title: 'タスク1', priority: 2 });
+
+    // Assert
+    expect(res.status).toBe(201);
+    expect(res.body.priority).toBe(2);
+  });
+
+  test('priority 3 を含めて 201 と作成した TODO を返す', async () => {
+    // Arrange
+    const todo = { ...TODO_1, priority: 3 };
+    pool.query.mockResolvedValueOnce({ rows: [todo] });
+
+    // Act
+    const res = await request(app)
+      .post('/todos')
+      .send({ title: 'タスク1', priority: 3 });
+
+    // Assert
+    expect(res.status).toBe(201);
+    expect(res.body.priority).toBe(3);
+  });
+
+  test('不正な priority → 400 を返す（DB クエリ未実行）', async () => {
+    // Act
+    const res = await request(app)
+      .post('/todos')
+      .send({ title: 'タスク1', priority: 99 });
 
     // Assert
     expect(res.status).toBe(400);

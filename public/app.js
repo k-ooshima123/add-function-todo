@@ -1,5 +1,5 @@
 // DOM 参照（init() 呼び出し後に有効になる）
-let addForm, titleInput, errorMsg, todoList, todoCount;
+let addForm, titleInput, prioritySelect, errorMsg, todoList, todoCount;
 
 // DOM 要素の参照をキャッシュする
 function initDom() {
@@ -8,6 +8,7 @@ function initDom() {
   errorMsg   = document.getElementById('errorMsg');
   todoList   = document.getElementById('todoList');
   todoCount  = document.getElementById('todoCount');
+  prioritySelect = document.getElementById('prioritySelect');
 }
 
 // 全件取得して画面を再描画する
@@ -19,11 +20,11 @@ async function fetchAndRender() {
 }
 
 // 新規作成
-async function createTodo(title) {
+async function createTodo(title,priority) {
   const res = await fetch('/todos', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title }),
+    body: JSON.stringify({ title,priority }),
   });
   if (!res.ok) {
     const body = await res.json();
@@ -78,6 +79,14 @@ function render(todos) {
     const span = document.createElement('span');
     span.className = 'todo-title';
     span.textContent = todo.title;
+    
+    // 優先度（0 は未設定のため非表示）
+    const prio = document.createElement('span');
+    if (todo.priority > 0) {
+      prio.className = 'todo-priority';
+      prio.dataset.priority = todo.priority;
+      prio.textContent = todo.priority;
+    }
 
     // 削除ボタン
     const btnDel = document.createElement('button');
@@ -91,7 +100,7 @@ function render(todos) {
       });
     });
 
-    li.append(checkbox, span, btnDel);
+    li.append(checkbox, span, prio, btnDel);
     todoList.appendChild(li);
   });
 
@@ -119,6 +128,7 @@ function init() {
   addForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const title = titleInput.value.trim();
+    const priority = Number(prioritySelect.value);
 
     if (!title) {
       showError('タイトルを入力してください');
@@ -126,7 +136,7 @@ function init() {
     }
 
     await handleError(async () => {
-      await createTodo(title);
+      await createTodo(title,priority);
       titleInput.value = '';
       clearError();
       await fetchAndRender();
