@@ -39,8 +39,9 @@ jobs:
             cd ~/app
 
             if [ -d ".git" ]; then
-              git remote set-url origin https://x-access-token:${{ secrets.GH_TOKEN }}@github.com/${{ github.repository }}.git
-              git pull origin main
+              git remote set-url origin git@github.com:k-ooshima123/my-claude-project.git
+              git fetch origin
+              git reset --hard origin/main
             else
               git clone https://github.com/${{ github.repository }}.git .
             fi
